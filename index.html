@@ -21,7 +21,7 @@ const c=new OrbitControls(cam,r.domElement);c.target.set(0,5,0);c.enableDamping=
 s.add(new THREE.HemisphereLight(0xdfeaff,0x777766,1.1));
 const d=new THREE.DirectionalLight(0xfff2e0,2.6);d.position.set(-30,45,25);d.castShadow=true;d.shadow.mapSize.set(2048,2048);
 Object.assign(d.shadow.camera,{left:-40,right:40,top:40,bottom:-40,near:1,far:150});d.shadow.bias=-0.0005;s.add(d);
-new GLTFLoader().load('apartment.glb',g=>{g.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+new GLTFLoader().load('apartment.glb?v=3',g=>{g.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
  g.scene.rotation.x=0;s.add(g.scene);document.getElementById('load').remove()},undefined,e=>{document.getElementById('load').textContent='Failed to load model'});
 document.getElementById('rot').onclick=()=>{c.autoRotate=!c.autoRotate};c.autoRotateSpeed=1.2;
 addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();r.setSize(innerWidth,innerHeight)});
