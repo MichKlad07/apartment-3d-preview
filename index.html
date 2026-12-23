@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Apartment building – 3D preview</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#dfe8f2;font-family:system-ui,sans-serif}
+#hud{position:fixed;left:12px;bottom:12px;background:#fffc;padding:8px 12px;border-radius:8px;font-size:13px}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:#dfe8f2;font-size:18px}
+button{margin-left:6px}</style></head><body>
+<div id="load">Loading model…</div>
+<div id="hud">Drag: rotate · Scroll: zoom · Right-drag: pan <button id="rot">Auto-rotate</button></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const r=new THREE.WebGLRenderer({antialias:true});r.setPixelRatio(Math.min(devicePixelRatio,2));r.setSize(innerWidth,innerHeight);
+r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.ACESFilmicToneMapping;
+document.body.appendChild(r.domElement);
+const s=new THREE.Scene();s.background=new THREE.Color(0xcfe0f2);s.fog=new THREE.Fog(0xcfe0f2,120,300);
+const cam=new THREE.PerspectiveCamera(40,innerWidth/innerHeight,0.5,600);cam.position.set(-26,18,40);
+const c=new OrbitControls(cam,r.domElement);c.target.set(0,5,0);c.enableDamping=true;c.maxPolarAngle=Math.PI/2-0.02;c.minDistance=5;c.maxDistance=120;
+s.add(new THREE.HemisphereLight(0xdfeaff,0x777766,1.1));
+const d=new THREE.DirectionalLight(0xfff2e0,2.6);d.position.set(-30,45,25);d.castShadow=true;d.shadow.mapSize.set(2048,2048);
+Object.assign(d.shadow.camera,{left:-40,right:40,top:40,bottom:-40,near:1,far:150});d.shadow.bias=-0.0005;s.add(d);
+new GLTFLoader().load('apartment.glb',g=>{g.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+ g.scene.rotation.x=0;s.add(g.scene);document.getElementById('load').remove()},undefined,e=>{document.getElementById('load').textContent='Failed to load model'});
+document.getElementById('rot').onclick=()=>{c.autoRotate=!c.autoRotate};c.autoRotateSpeed=1.2;
+addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();r.setSize(innerWidth,innerHeight)});
+r.setAnimationLoop(()=>{c.update();r.render(s,cam)});
+</script></body></html>
